@@ -65,6 +65,12 @@ module mcu_z80_glue (
     output wire        dma_active      // 1 when bus is mastered
 );
 
+// FES: declared here, before their first use. Quartus Pro keeps the one-bit
+// implicit net of a name used first and drops a later declaration's connection.
+wire cnt_clk;
+wire q18a_qn;
+reg q18a_q;
+
 // =============================================================================
 // Port B effective pin levels
 //
@@ -190,7 +196,7 @@ end
 
 // --- UMCU_21D (74LS08 AND) — counter clock ---
 // CNT_CLK = ~68WRITE & ~68READ
-wire cnt_clk = pb_68write_n & pb_68read_n;
+assign cnt_clk = pb_68write_n & pb_68read_n;
 
 // --- UMCU_11B + UMCU_11D (74LS191 x2) — lower address counter A[7:0] ---
 // ~PL = ~LAL (PB6), CLK = cnt_clk, D/~U = GND (count UP)
@@ -235,8 +241,8 @@ wire umcu_21b_out = umcu_23b_out & umcu_23d_out;
 // D = ~Q (pin 2 tied to pin 6 on PCB), CLK = ~68IVR rising, ~PRE = VCC, ~CLR = ~RESET
 // This makes it a toggle: each ~68IVR rising edge flips the state.
 // ~Q (pin 6) = ~68INTAK net → feeds back to D, UMCU_23D, and MCU PC3 input
-reg q18a_q;                            // Q  (pin 5) → UMCU_23B feedback
-wire q18a_qn = ~q18a_q;               // ~Q (pin 6) = ~68INTAK
+// Q  (pin 5) → UMCU_23B feedback
+assign q18a_qn = ~q18a_q;               // ~Q (pin 6) = ~68INTAK
 
 reg umcu_21b_d;
 always @(posedge clk) begin

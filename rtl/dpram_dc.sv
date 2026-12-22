@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// FES: written for fes-system in place of upstream's dpram_dc.vhd, which
+// carries no licence. Two-port RAM: reads are registered and a port that
+// writes reads back the new data. Upstream's byte enables, output registers
+// and init file are left out, as no instance in this core uses them.
+// Agilex 5 has no two-port block RAM with two clocks. This core runs on one
+// clock, so clock_a clocks both ports.
+module dpram_dc #(
+	parameter widthad_a = 8,
+	parameter width_a   = 8
+) (
+	input  logic                 clock_a,
+	input  logic [widthad_a-1:0] address_a,
+	input  logic [width_a-1:0]   data_a = '0,
+	input  logic                 wren_a = 1'b0,
+	output logic [width_a-1:0]   q_a,
+
+	input  logic                 clock_b,
+	input  logic [widthad_a-1:0] address_b = '0,
+	input  logic [width_a-1:0]   data_b = '0,
+	input  logic                 wren_b = 1'b0,
+	output logic [width_a-1:0]   q_b
+);
+	logic [width_a-1:0] memory [2**widthad_a];
+
+	always @(posedge clock_a) begin
+		if (wren_a) begin
+			memory[address_a] <= data_a;
+			q_a <= data_a;
+		end
+		else
+			q_a <= memory[address_a];
+	end
+
+	always @(posedge clock_a) begin
+		if (wren_b) begin
+			memory[address_b] <= data_b;
+			q_b <= data_b;
+		end
+		else
+			q_b <= memory[address_b];
+	end
+endmodule

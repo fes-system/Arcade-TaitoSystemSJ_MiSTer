@@ -1,9 +1,10 @@
 module obj_bus (
 	//clocks
 	input clkm_48MHZ,
-	input clkm_32MHZ,	
-	input clkm_6MHZ,					//pixel clock
-	input clkb_6MHZ,			
+	input ce_6MHZ,						//FES: pixel clock enable
+	input ceb_6MHZ,
+	input clkm_6MHZ,					//high for the first 48 MHz clock of a pixel
+	input clkb_6MHZ,
 	//inputs
 	input [8:0] syncbus_HN,			//H.BL=![8],HBL=[8],128HN=[7],64=[6],32=[5],16=[4],8=[3],4=[2],2=[1],1HN=[0]
 	input [7:0] syncbus_PH,	
@@ -12,7 +13,7 @@ module obj_bus (
 	input [7:0] Z80A_databus_out,
 	input Z80A_WR,
 	input OBJRQ,
-	input SOFF,
+	input SOFF_rise,
 
 	input [7:0] VRAMR,
 	input [7:0] VRAMG,
@@ -32,18 +33,30 @@ module obj_bus (
 
 );
 
+// FES: declared here, before their first use. Quartus Pro keeps the one-bit
+// implicit net of a name used first and drops a later declaration's connection.
+wire LNSL_CLK;
+wire syncph1_rise;
+wire ph5_rise;
+wire ph7_rise;
+wire ph3_rise;
+wire line_clock_fall;
+wire LNSL_CLK_rise;
+wire hn3_rise;
+wire [2:0] QBUS;
+
 //internal registers
 reg  [7:0] QX_bus,OD_L1,OD_L2;
 reg OBJOFF,OBJEX,OMD,VINVx,HINVx,SDUMMY,LNSL1,LNSL2,line_clock,LNSL;
 wire OMD1,OD1_PH7,OBJCH;
 
-always @(posedge SOFF) {OBJOFF,SN3OFF,SN2OFF,SN1OFF,SDUMMY,OBJEX,VINVx,HINVx} = Z80A_databus_out; //U32 internal to object bus
+always @(posedge clkm_48MHZ) if (SOFF_rise) {OBJOFF,SN3OFF,SN2OFF,SN1OFF,SDUMMY,OBJEX,VINVx,HINVx} <= Z80A_databus_out; //U32 internal to object bus
 //This ram stores the sprite location, sprite index and additional attributes.
 //The ram is written to once per line by the Z80 and read and sent to the sprite
 //hardware based on the scan-line horizontal position
 wire [7:0] OD;
 
-dpram_dc #(.widthad_a(8), .instance_name("OBJ_RAM")) U1817_RAM //SJ - object data ram - 256 bytes
+dpram_dc #(.widthad_a(8)) U1817_RAM //SJ - object data ram - 256 bytes
 (
 	.clock_a(clkm_48MHZ),
 	.address_a({OBJEX,!syncbus_HN[8],syncbus_HN[7:4],!syncbus_HN[2],syncbus_HN[1]}),
@@ -51,7 +64,7 @@ dpram_dc #(.widthad_a(8), .instance_name("OBJ_RAM")) U1817_RAM //SJ - object dat
 	.wren_a(1'b0),
 	.q_a(OD),
 	
-	.clock_b(clkm_32MHZ),
+	.clock_b(clkm_48MHZ),
 	.address_b({Z80A_addrbus[7:2],(Z80A_addrbus[1]^!Z80A_addrbus[0]),!Z80A_addrbus[0]}),
 	.data_b(Z80A_databus_out),
 	.wren_b(!Z80A_WR & !OBJRQ),
@@ -114,13 +127,13 @@ always @(posedge clkm_48MHZ) begin
 	
 end
 	 
-wire syncph1_rise    = syncph1       & ~syncph1_d;
-wire ph3_rise        = syncbus_PH[3] & ~ph3_d;
-wire ph5_rise        = syncbus_PH[5] & ~ph5_d;
-wire ph7_rise        = syncbus_PH[7] & ~ph7_d;
-wire hn3_rise        = syncbus_HN[3] & ~hn3_d;
-wire line_clock_fall = ~line_clock   & line_clock_d;
-wire LNSL_CLK_rise   = LNSL_CLK          & ~LNSL_CLK_d;
+assign syncph1_rise = syncph1       & ~syncph1_d;
+assign ph3_rise = syncbus_PH[3] & ~ph3_d;
+assign ph5_rise = syncbus_PH[5] & ~ph5_d;
+assign ph7_rise = syncbus_PH[7] & ~ph7_d;
+assign hn3_rise = syncbus_HN[3] & ~hn3_d;
+assign line_clock_fall = ~line_clock   & line_clock_d;
+assign LNSL_CLK_rise = LNSL_CLK          & ~LNSL_CLK_d;
 
 // Hardware: ~OBJRQ connects to ~MR (pin 1) of U83 74LS273, acting as
 // asynchronous master reset.  When Z80 accesses $D1xx, register clears.
@@ -134,7 +147,7 @@ assign	OBJ_CHA={1'b0,OD_PH1[6:0],OD_PH5[3]^OD1_PH7,(syncbus_HN[3] ~^ OBJ_CINV),O
 
 wire	PHA348	=	!syncbus_HN[3]|(|syncbus_PH[4:3]); 	//PHA348 (U39D)
 wire	LNCL 		=	PHA348|line_clock; 						//Line Clear (U39C)
-wire	LNSL_CLK	=	LNCL|clkm_6MHZ;							//Line Select Clock (U19B)
+assign LNSL_CLK = LNCL|clkm_6MHZ;							//Line Select Clock (U19B)
 
 wire 	LNCL1=!LNSL | LNCL; 		//Clear Line Buffer #1 Trigger
 wire 	LNCL2= LNSL | LNCL; 		//Clear Line Buffer #2 Trigger
@@ -145,7 +158,7 @@ wire  LNLD1= LNSL | PHA348; 	//Load Data into Line Buffer #2 Trigger
 wire 	[7:0] nOD_L1=OD_L1+8'd1;//Line Buffer #1 Address Counter
 wire 	[7:0] nOD_L2=OD_L2+8'd1;//Line Buffer #2 Address Counter
 
-always @(posedge clkm_6MHZ)  begin
+always @(posedge clkm_48MHZ) if (ce_6MHZ) begin
 	OD_L1 <= (!LNCL1) ? 8'd0 : (!LNLD1) ? OD : nOD_L1;
 	OD_L2 <= (!LNCL2) ? 8'd0 : (!LNLD2) ? OD : nOD_L2;
 end
@@ -162,7 +175,8 @@ assign INRANG = !(&OD_PH5[7:4]); 			//sprite 'inrange' (render)
 wire CRGBO_pe = |syncbus_PH[4:3]|INRANG; 	//load sprite data
 
 ls166x3 CRGBO( //sprites / objects
-	.clk(clkm_6MHZ),
+	.clk(clkm_48MHZ),
+	.ce(ce_6MHZ),
 	.pinA(VRAMR),
 	.pinB(VRAMG),
 	.pinC(VRAMB),	
@@ -171,7 +185,7 @@ ls166x3 CRGBO( //sprites / objects
 	.QH(QBUS)
 );
 
-wire [2:0] QBUS; //= {QoutC[0], QoutB[0], QoutA[0]};
+//= {QoutC[0], QoutB[0], QoutA[0]};
 	 
 // Common 4-bit bus
 wire [3:0] bus_in = {OMD, QBUS[2:0]};
@@ -203,12 +217,12 @@ m5501_ram U41_RAM(
 	.q(LBUF2_DATA_OUT)
 );
 
-always @(posedge clkb_6MHZ or negedge OBJOFF) begin
+always @(posedge clkm_48MHZ) begin
     if (!OBJOFF) QX_bus <= 8'b0;
-    else         QX_bus <= {LBUF2_DATA_OUT,LBUF1_DATA_OUT};
+    else if (ceb_6MHZ) QX_bus <= {LBUF2_DATA_OUT,LBUF1_DATA_OUT};
 end
 
-always @(posedge clkm_6MHZ) OB <= (LNSL2)	? QX_bus[7:4] : QX_bus[3:0]; 
+always @(posedge clkm_48MHZ) if (ce_6MHZ) OB <= (LNSL2)	? QX_bus[7:4] : QX_bus[3:0]; 
 
 assign HITOB = qbus_lo_zero | objh;		//Hitbus OR
 	
