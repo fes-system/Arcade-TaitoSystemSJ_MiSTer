@@ -21,6 +21,9 @@
 // KMAX = number of coefficients (8 bit value)
 // COEFFS = hex file with filter coefficients
 
+// FES: the clears on each sample are built in logic. Quartus otherwise drives
+// both register clears and clock enables from sample, which signoff refuses.
+(* altera_attribute = "-name ALLOW_SYNCH_CTRL_USAGE OFF" *)
 module jtframe_fir(
     input             rst,
     input             clk,

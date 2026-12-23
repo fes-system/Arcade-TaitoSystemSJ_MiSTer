@@ -33,6 +33,8 @@ an upstream file is marked `FES:` with its reason.
   its `.qsf`. `Arcade-TaitoSJ.sdc` is not used, as it names Cyclone V clocks.
 - `rtl/jtframe_jt49_filters.v` names its filter table from the project folder,
   where Quartus Pro looks for it.
+- `rtl/jtframe_fir.v` carries a synthesis setting that builds its clears in
+  logic, so that one net doesn't drive both clears and clock enables.
 - `Arcade-TaitoSJ.sv` no longer instantiates `rtl/hiscore.v`. Upstream leaves
   its RAM port open and no MRA file sets it up, so it could save nothing.
 - `Arcade-TaitoSJ.sv` takes emu's ports from `sys/emu_ports.vh`, as newer
