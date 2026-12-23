@@ -98,8 +98,10 @@ always @(posedge clk_sys) begin
 
 	if (ioctl_wr & (ioctl_index==1)) mod_other <= ioctl_dout;
 	// FES: bit 0 is 1 for a vertical game since the game files of March 2026,
-	// and mod_orientation is 1 for a horizontal picture.
-	mod_orientation<=~mod_other[0]^status[2];
+	// and mod_orientation is 1 for a horizontal picture. It gives the picture's
+	// shape; which way it is turned comes from the game file, so the
+	// Orientation setting is gone.
+	mod_orientation<=~mod_other[0];
 end
 
 // Status Bit Map:
@@ -121,7 +123,6 @@ end
 localparam CONF_STR = {
 	"A.TAITO SYSTEM SJ;;",
 	"OTU,Aspect ratio,Original,Full Screen;",
-	"O2,Orientation,Horizontal,Vertical;",
 	"O35,Scandoubler Fx,None,HQ2x,CRT 25%,CRT 50%,CRT 75%;",
 //	"OV,Frequency,60,Original;",	
 	"-;",

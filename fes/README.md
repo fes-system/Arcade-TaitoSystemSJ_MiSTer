@@ -51,7 +51,9 @@ an upstream file is marked `FES:` with its reason.
 
 The FES shell supplies `arcade_video`, `arcade_sync_fix` and `screen_rotate`,
 and FES turns the picture itself, so upstream's `sys/` versions and its DDR3
-framebuffer are not built.
+framebuffer are not built. The turn comes from the `rotation` tag in the game's
+MRA, because the core cannot tell clockwise from anticlockwise or upside down.
+Upstream's Orientation setting is therefore gone.
 
 Front Line aims with four gun buttons, as upstream does. High scores are not
 saved. ROM sets are never part of this repository; the player supplies them.

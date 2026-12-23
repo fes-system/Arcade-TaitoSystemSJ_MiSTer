@@ -12,7 +12,9 @@ standing = "experimental"
 upstream_repo = "https://github.com/MiSTer-devel/Arcade-TaitoSystemSJ_MiSTer"
 mirror_branch = "main"
 credits = ["Anton Gale (Taito SJ hardware model)", "Boogermann, misterretrowolf, Sorgelig (help with the core)", "Jose Tejada (JT49, JTFRAME)", "Daniel Wallner, MikeJ, Sorgelig (T80 CPU)", "Kitrinx, Jim Gregory (ROM loader, pause) and the MiSTer-devel contributors"]  # upstream authors, one short line each
-interfaces = [{ id = "fes.mister-shell", major = 1, minor = 9 }]  # screen rotation (1.9)
+# Screen rotation (1.9), turned as each MRA's rotation tag says: the core only
+# tells horizontal from vertical games.
+interfaces = [{ id = "fes.mister-shell", major = 1, minor = 9 }, { id = "fes.arcade.rotation", major = 1, minor = 0 }]
 
 [media_profile]
 extensions = [".mra"]
