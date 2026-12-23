@@ -41,3 +41,44 @@ module dpram_dc #(
 			q_b <= memory[address_b];
 	end
 endmodule
+
+// FES: the same RAM for an instance that writes from both ports. Agilex 5 has
+// no block RAM with two write ports that returns the old word when one port
+// reads what the other writes, so without no_rw_check Quartus builds this from
+// registers. Upstream's altsyncram left that case undefined too.
+module dpram_dc_2w #(
+	parameter widthad_a = 8,
+	parameter width_a   = 8
+) (
+	input  logic                 clock_a,
+	input  logic [widthad_a-1:0] address_a,
+	input  logic [width_a-1:0]   data_a,
+	input  logic                 wren_a,
+	output logic [width_a-1:0]   q_a,
+
+	input  logic                 clock_b,
+	input  logic [widthad_a-1:0] address_b,
+	input  logic [width_a-1:0]   data_b,
+	input  logic                 wren_b,
+	output logic [width_a-1:0]   q_b
+);
+	(* ramstyle = "M20K, no_rw_check" *) logic [width_a-1:0] memory [2**widthad_a];
+
+	always @(posedge clock_a) begin
+		if (wren_a) begin
+			memory[address_a] <= data_a;
+			q_a <= data_a;
+		end
+		else
+			q_a <= memory[address_a];
+	end
+
+	always @(posedge clock_a) begin
+		if (wren_b) begin
+			memory[address_b] <= data_b;
+			q_b <= data_b;
+		end
+		else
+			q_b <= memory[address_b];
+	end
+endmodule

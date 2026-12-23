@@ -23,6 +23,9 @@ an upstream file is marked `FES:` with its reason.
 - `rtl/dpram_dc.sv` is a new inferred RAM under GPL-3.0-or-later. Upstream's
   `dpram_dc.vhd` carries no licence, and it wraps an Altera RAM mode with two
   clocks that the Agilex 5 does not have.
+  `dpram_dc_2w`, in the same file, is for a RAM written from both ports: it
+  leaves a read of a word that the other port is writing undefined, as
+  upstream's settings did, so that Quartus Pro can use block RAM.
 - `rtl/pll.v` and `rtl/pll/pll_0002.v` make the 48 MHz clock only.
 - `files.qip` lists every file that is built. Upstream lists most of them in
   its `.qsf`. `Arcade-TaitoSJ.sdc` is not used, as it names Cyclone V clocks.

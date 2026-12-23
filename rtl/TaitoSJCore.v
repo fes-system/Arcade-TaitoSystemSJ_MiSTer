@@ -699,7 +699,7 @@ end
 assign Z80A_INT = mcu_z80_int_n;
 
 //main CPU (Z80A) work RAM - dual port RAM for MCU which prevents hi-score logic with this implementation
-dpram_dc #(.widthad_a(11)) U14_RAM_2016 //SJ
+dpram_dc_2w #(.widthad_a(11)) U14_RAM_2016 //SJ, FES: written from both ports
 (
 	.clock_a(clkm_48MHZ),
 	.address_a(Z80A_addrbus[10:0]),
