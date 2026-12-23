@@ -26,6 +26,8 @@ an upstream file is marked `FES:` with its reason.
   `dpram_dc_2w`, in the same file, is for a RAM written from both ports: it
   leaves a read of a word that the other port is writing undefined, as
   upstream's settings did, so that Quartus Pro can use block RAM.
+  `dpram_dc_2r` is for a RAM that one port writes and both ports read: it keeps
+  a copy for each reader, so every read is defined.
 - `rtl/pll.v` and `rtl/pll/pll_0002.v` make the 48 MHz clock only.
 - `files.qip` lists every file that is built. Upstream lists most of them in
   its `.qsf`. `Arcade-TaitoSJ.sdc` is not used, as it names Cyclone V clocks.

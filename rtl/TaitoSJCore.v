@@ -814,12 +814,10 @@ assign DV=	(!syncbus_PH[7]) ? DVPH7 ://7
 
 assign VERTBITS=syncbus_V[7:0]+S_DATA[7:0]+DV;
 
-dpram_dc #(.widthad_a(12)) U5756 //SJ
+dpram_dc_2r #(.widthad_a(12)) U5756 //SJ, FES: read from both ports
 (
 	.clock_a(clkm_48MHZ),
 	.address_a({syncbus_HN[2:1],VERTBITS[7:3],HORZBITS[4:0]}), 
-	.data_a(),
-	.wren_a(1'b0),
 	.q_a(CD_out),
 	
 	.clock_b(clkm_48MHZ),
@@ -855,12 +853,10 @@ selector DLSEL
 	.cp3_cs(cp3_cs_i)	
 );
 
-dpram_dc #(.widthad_a(8)) U7273 //SJ
+dpram_dc_2r #(.widthad_a(8)) U7273 //SJ, FES: read from both ports
 (
 	.clock_a(clkm_48MHZ),
 	.address_a({1'b0,syncbus_HN[2:1],HORZBITS2[4:0]}), //4=[2],2=[1]
-	.data_a(),
-	.wren_a(1'b0),
 	.q_a(SCD),
 	
 	.clock_b(clkm_48MHZ),

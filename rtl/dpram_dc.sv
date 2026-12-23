@@ -82,3 +82,31 @@ module dpram_dc_2w #(
 			q_b <= memory[address_b];
 	end
 endmodule
+
+// FES: the same RAM for an instance that writes from port B only and reads
+// from both. Agilex 5 has no block RAM that reads and writes on one port and
+// returns the old word on the other, so this keeps two copies, one for each
+// reader. Every read is defined, and matches dpram_dc clock for clock.
+module dpram_dc_2r #(
+	parameter widthad_a = 8,
+	parameter width_a   = 8
+) (
+	input  logic                 clock_a,
+	input  logic [widthad_a-1:0] address_a,
+	output logic [width_a-1:0]   q_a,
+
+	input  logic                 clock_b,
+	input  logic [widthad_a-1:0] address_b,
+	input  logic [width_a-1:0]   data_b,
+	input  logic                 wren_b,
+	output logic [width_a-1:0]   q_b
+);
+	dpram_dc #(.widthad_a(widthad_a), .width_a(width_a)) copy_a (
+		.clock_a(clock_a), .address_a(address_a), .data_a('0), .wren_a(1'b0), .q_a(q_a),
+		.clock_b(clock_b), .address_b(address_b), .data_b(data_b), .wren_b(wren_b), .q_b()
+	);
+	dpram_dc #(.widthad_a(widthad_a), .width_a(width_a)) copy_b (
+		.clock_a(clock_a), .address_a(address_b), .data_a(data_b), .wren_a(wren_b), .q_a(q_b),
+		.clock_b(clock_b), .address_b('0), .data_b('0), .wren_b(1'b0), .q_b()
+	);
+endmodule

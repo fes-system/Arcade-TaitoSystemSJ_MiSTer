@@ -56,12 +56,10 @@ always @(posedge clkm_48MHZ) if (SOFF_rise) {OBJOFF,SN3OFF,SN2OFF,SN1OFF,SDUMMY,
 //hardware based on the scan-line horizontal position
 wire [7:0] OD;
 
-dpram_dc #(.widthad_a(8)) U1817_RAM //SJ - object data ram - 256 bytes
+dpram_dc_2r #(.widthad_a(8)) U1817_RAM //SJ - object data ram - 256 bytes, FES: read from both ports
 (
 	.clock_a(clkm_48MHZ),
 	.address_a({OBJEX,!syncbus_HN[8],syncbus_HN[7:4],!syncbus_HN[2],syncbus_HN[1]}),
-	.data_a(),
-	.wren_a(1'b0),
 	.q_a(OD),
 	
 	.clock_b(clkm_48MHZ),
