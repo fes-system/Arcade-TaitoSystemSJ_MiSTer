@@ -35,6 +35,12 @@ an upstream file is marked `FES:` with its reason.
   where Quartus Pro looks for it.
 - `rtl/jtframe_fir.v` carries a synthesis setting that builds its clears in
   logic, so that one net doesn't drive both clears and clock enables.
+- `Arcade-TaitoSJ.sv` turns the vertical games and leaves the horizontal ones.
+  Upstream's game files of March 2026 swapped the meaning of bit 0 of their
+  index 1 byte, and its core still reads it the old way. The core can only ask
+  for a clockwise turn: the byte doesn't say anticlockwise or upside down.
+- `rtl/TaitoSJCore.v` gives Alpine Ski its left, right and Fast controls. The
+  game reads player 1 from the second pad's port, which upstream leaves empty.
 - `Arcade-TaitoSJ.sv` no longer instantiates `rtl/hiscore.v`. Upstream leaves
   its RAM port open and no MRA file sets it up, so it could save nothing.
 - `Arcade-TaitoSJ.sv` takes emu's ports from `sys/emu_ports.vh`, as newer

@@ -57,7 +57,7 @@ wire [7:0] INPUT5X;
 wire [7:0] INPUT4X;
 wire [7:0] INPUT3X;
 wire [7:0] DIPSWA;
-wire [7:0] INPUT1X = 8'b11111111;
+wire [7:0] INPUT1X;
 wire [7:0] INPUT0X;
 wire [7:0] AY_0_databus_out;
 wire [7:0]  mcu_bs_dout;
@@ -947,6 +947,8 @@ assign INPUT5X = {AY2_IOA_out[7:4],4'b1111};
 assign INPUT4X = {3'b111,~m_service,m_gunup,m_gundn,m_gunright,m_gunleft}; //44 & 45 were the RILT & SERV
 assign INPUT3X = pcb[1] ? ({m_start2p,m_start1p,m_coina,ALP_PROT[4:1],m_coinb}) : {m_start2p,m_start1p,m_coina,m_coinb,4'b0000}; //34 & 35 are coin B &c? //31 hard grounded WAS '4b1101
 assign DIPSWA = DIP1; 
+// FES: Alpine Ski (pcb bit 1) reads player 1's pad here, where upstream leaves nothing pressed.
+assign INPUT1X = pcb[1] ? {3'b111,m_shoot,2'b11,m_right,m_left} : 8'b11111111;
 assign INPUT0X = {2'b10,m_shoot2,m_shoot,m_up,m_down,m_right,m_left}; //IN06 hard grounded
 wire [7:0] DIPSWB  = DIP2; 
 wire [7:0] DIPSWC  = DIP3;

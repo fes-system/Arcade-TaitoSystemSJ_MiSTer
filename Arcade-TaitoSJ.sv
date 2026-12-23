@@ -97,7 +97,9 @@ reg [7:0] mod_other  = 0;
 always @(posedge clk_sys) begin
 
 	if (ioctl_wr & (ioctl_index==1)) mod_other <= ioctl_dout;
-	mod_orientation<=mod_other[0]^status[2];
+	// FES: bit 0 is 1 for a vertical game since the game files of March 2026,
+	// and mod_orientation is 1 for a horizontal picture.
+	mod_orientation<=~mod_other[0]^status[2];
 end
 
 // Status Bit Map:
