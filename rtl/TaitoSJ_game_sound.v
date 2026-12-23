@@ -1,15 +1,15 @@
 module game_sound (
 	//clocks
 	input clkm_48MHZ,			//master clock
-	input clkm_32MHZ,			//sys_clk
 	input clkm_3MHZ,			//sound CPU clock
 	input clkb_3MHZ, 
 	input clkm_1p5MHZ,		//AY clock
+	input ce_1p5MHZ,			//FES: high in the clock before clkm_1p5MHZ
 	
 	//control inputs
 	input nSND_RST,
-	input EPORT1,
-	input EPORT2,
+	input EPORT1_rise,		//FES: one clock after the main CPU's write strobes
+	input EPORT2_rise,
 	
 	//ROM download handling
 	input [15:0] CPU_ADDR,
@@ -32,6 +32,16 @@ module game_sound (
 	output [7:0] AY2_IOA_out	
 
 );
+
+// FES: declared here, before their first use. Quartus Pro keeps the one-bit
+// implicit net of a name used first and drops a later declaration's connection.
+wire [7:0] SND_PROG_ROM_data;
+wire [7:0] SND_RAM_out;
+wire [7:0] AY_1_databus_out;
+wire [7:0] AY_2_databus_out;
+wire [7:0] AY_3_databus_out;
+reg  [7:0] DATA5000;
+wire [7:0] DATA5001;
 
 
 wire [7:0] AY1_IOB_out,AY3_IOA_out,AY3_IOB_out;
@@ -78,15 +88,20 @@ end
 reg [15:0] int_counter;
 reg int_freq;
 
-always @(posedge clkm_1p5MHZ)       int_counter <= (int_counter==16'b1010000000000000) ? 16'd0 : int_counter+1;
-always @(posedge clkm_1p5MHZ)		 	int_freq 	<= int_counter[15:0] == 16'd0;		
+// FES: enables on the 48 MHz clock in place of made clocks, as in TaitoSJCore.v.
+wire int_freq_rise = ce_1p5MHZ & (int_counter == 16'd0) & ~int_freq;
+always @(posedge clkm_48MHZ) if (ce_1p5MHZ) begin
+	int_counter <= (int_counter==16'b1010000000000000) ? 16'd0 : int_counter+1;
+	int_freq 	<= int_counter[15:0] == 16'd0;
+end
   
 //always @(posedge int_counter[11]) int_course  <= int_course+1;
 wire Z80B_INT_SET=Z80B_M1|Z80B_IOREQ;
 
 reg rZ80B_INT=1'b1;
-always @(posedge int_freq or negedge Z80B_INT_SET) begin
-	rZ80B_INT<=(!Z80B_INT_SET) ? 1'b1 : 1'b0;
+always @(posedge clkm_48MHZ) begin
+	if (!Z80B_INT_SET)      rZ80B_INT <= 1'b1;
+	else if (int_freq_rise) rZ80B_INT <= 1'b0;
 end
 
 assign Z80B_INT=rZ80B_INT;
@@ -112,7 +127,6 @@ T80pa Z80B(
 
 
 
-wire [7:0] SND_PROG_ROM_data;
 eprom_3 SND_PROG_ROM  //Sound EPROM
 (
 	.ADDR(Z80B_addrbus[13:0]),
@@ -128,7 +142,6 @@ eprom_3 SND_PROG_ROM  //Sound EPROM
 
 //Sound CPU (Z80B) work RAM - dual port RAM to main CPU (alternative configuration)
 
-wire [7:0] SND_RAM_out;
 
 dpram_dc #(.widthad_a(10)) S2_U11B //sf
 (
@@ -145,26 +158,24 @@ dpram_dc #(.widthad_a(10)) S2_U11B //sf
 //	.q_b(AUDIO_RAMM_out)
 );
 
-reg  [7:0] DATA5000;
-wire [7:0] DATA5001;
 reg  DB3,DB2;
 
-always @(posedge EPORT1 or negedge WR5000)  begin
+always @(posedge clkm_48MHZ) begin
 	     if(!WR5000) DATA5000[7] <= 1'b0;
-        else DATA5000[7] <= CPU_DIN[7];
+        else if (EPORT1_rise) DATA5000[7] <= CPU_DIN[7];
 end
 
-always @(posedge EPORT1) DATA5000[6:0]<=CPU_DIN[6:0];
+always @(posedge clkm_48MHZ) if (EPORT1_rise) DATA5000[6:0]<=CPU_DIN[6:0];
 wire SB2RST = (WR5001&nSND_RST);
 
-always @(posedge EPORT2 or negedge SB2RST) begin
+always @(posedge clkm_48MHZ) begin
 	     if(!SB2RST) DB2 <= 1'b0;
-        else DB2 <= CPU_DIN[0];
+        else if (EPORT2_rise) DB2 <= CPU_DIN[0];
 end
 
-always @(posedge EPORT1 or negedge RD5000) begin
+always @(posedge clkm_48MHZ) begin
 	     if(!RD5000) DB3 <= 1'b0;
-        else DB3 <= 1'b1;
+        else if (EPORT1_rise) DB3 <= 1'b1;
 end
 
 assign DATA5001 = {4'b1111,DB3,DB2,2'b11};
@@ -181,9 +192,6 @@ assign AY_3_BDIR	= AY_3_SEL	&	!Z80B_WR;
 
 
 //*************** Sound chips (JT49) ***************
-wire [7:0] AY_1_databus_out;
-wire [7:0] AY_2_databus_out;
-wire [7:0] AY_3_databus_out;
 
 jt49_bus AY_1(
     .rst_n(nSND_RST),

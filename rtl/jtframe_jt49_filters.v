@@ -47,7 +47,8 @@ jtframe_dcrm #(.SW(W)) u_dcrm(
     .dout   ( dcrm_snd  )
 );
 
-jtframe_fir #(.KMAX(126),.COEFFS("firjt49.hex")) u_fir(
+// FES: Quartus Pro looks for the table from the project, not beside this file.
+jtframe_fir #(.KMAX(126),.COEFFS("rtl/firjt49.hex")) u_fir(
     .rst    ( rst       ),
     .clk    ( clk       ),
     .sample ( sample    ),

@@ -1,6 +1,7 @@
 module hit_bus(
-	input clkm_6MHZ,	
-	input clkb_6MHZ,
+	input clkm_48MHZ,
+	input ce_6MHZ,				//FES: enables in place of clkm_6MHZ and clkb_6MHZ
+	input ceb_6MHZ,
 	input OBJ,
 	input SCN1,
 	input SCN2,
@@ -27,7 +28,7 @@ wire [7:0] HD;
 reg  [7:0] H0X, H1X, H2X, HOBJ;
 reg  [15:0] HITREG;
 
-always @(posedge clkm_6MHZ) begin
+always @(posedge clkm_48MHZ) if (ce_6MHZ) begin
 	HITREG<={HITREG[14:0],HITOB};
 	HITON<=!(&HITREG[14:0]);
 end
@@ -36,11 +37,11 @@ assign HD = HITON ? (8'h01 << syncbus_HM[2:0]) : 8'h00;
 	
 assign HITCLEAR=!HTCLR;
 
-always @(posedge clkb_6MHZ or posedge HITCLEAR) HOBJ<=(HITCLEAR) ? 8'b00000000:HOBJ|({2'b00,!(SCN2|SCN3),!(SCN3|SCN1),!(SCN2|SCN1),!(OBJ|SCN3),!(OBJ|SCN2),!(OBJ|SCN1)});
+always @(posedge clkm_48MHZ) if (HITCLEAR | ceb_6MHZ) HOBJ<=(HITCLEAR) ? 8'b00000000:HOBJ|({2'b00,!(SCN2|SCN3),!(SCN3|SCN1),!(SCN2|SCN1),!(OBJ|SCN3),!(OBJ|SCN2),!(OBJ|SCN1)});
 
-always @(posedge HLP0 or posedge HITCLEAR)      H0X <=(HITCLEAR) ? 8'b00000000:H0X|HD;
-always @(posedge HLP1 or posedge HITCLEAR)      H1X <=(HITCLEAR) ? 8'b00000000:H1X|HD;
-always @(posedge HLP2 or posedge HITCLEAR)      H2X <=(HITCLEAR) ? 8'b00000000:H2X|HD;
+always @(posedge clkm_48MHZ) if (HITCLEAR | HLP0) H0X <=(HITCLEAR) ? 8'b00000000:H0X|HD;
+always @(posedge clkm_48MHZ) if (HITCLEAR | HLP1) H1X <=(HITCLEAR) ? 8'b00000000:H1X|HD;
+always @(posedge clkm_48MHZ) if (HITCLEAR | HLP2) H2X <=(HITCLEAR) ? 8'b00000000:H2X|HD;
 
 wire [7:0] hit_data_array [3:0];
 
