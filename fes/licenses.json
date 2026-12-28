@@ -206,6 +206,12 @@
       "path": "rtl/dpram_dc.sv"
     },
     {
+      "basis": "override: JTFRAME's filter table, byte for byte modules/jtframe/hdl/sound/firjt49.hex in jotego/jtcores, where firjt49.m computes it; the JTFRAME files that load it say GPL version 3 or later",
+      "copyright": [],
+      "license": "GPL-3.0-or-later",
+      "path": "rtl/firjt49.hex"
+    },
+    {
       "basis": "header",
       "copyright": [],
       "license": "GPL-3.0-or-later",
