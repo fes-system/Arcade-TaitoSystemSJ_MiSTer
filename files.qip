@@ -14,4 +14,6 @@ set_global_assignment -name VERILOG_FILE rtl/pause.v
 set_global_assignment -name VERILOG_FILE rtl/jtframe_dcrm.v
 set_global_assignment -name VERILOG_FILE rtl/jtframe_fir.v
 set_global_assignment -name VERILOG_FILE rtl/jtframe_jt49_filters.v
+# FES: jtframe_jt49_filters.v loads it by name; listing it puts it in the licence record.
+set_global_assignment -name HEX_FILE rtl/firjt49.hex
 set_global_assignment -name SYSTEMVERILOG_FILE Arcade-TaitoSJ.sv

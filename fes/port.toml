@@ -26,3 +26,8 @@ family_label = "Arcade"
 
 [licence]
 default = "GPL-3.0-or-later"  # upstream has the GPL 3 in its root LICENSE
+
+[[licence.overrides]]
+path = "rtl/firjt49.hex"
+license = "GPL-3.0-or-later"
+reason = "JTFRAME's filter table, byte for byte modules/jtframe/hdl/sound/firjt49.hex in jotego/jtcores, where firjt49.m computes it; the JTFRAME files that load it say GPL version 3 or later"
