@@ -1,3 +1,19 @@
+**This is the [FES](https://github.com/fes-system/fes) version, for the DE25-Nano.** It builds the Taito System SJ arcade board as `mister.taitosj`, from [MiSTer-devel/Arcade-TaitoSystemSJ_MiSTer](https://github.com/MiSTer-devel/Arcade-TaitoSystemSJ_MiSTer). The work is on the `fes` branch.
+
+What FES changed:
+
+- The whole board runs on one 48 MHz clock with enables. Upstream uses dozens of divided clocks and write strobes.
+- Alpine Ski gets its left, right and Fast controls, which upstream leaves unconnected.
+- FES turns the picture as the game's MRA says, so there is no Orientation setting.
+- The RAMs are replaced. Upstream's carry no licence.
+- High scores are not saved. The game ROMs are not in this repository: you supply your own MAME set.
+
+Every change, with its reason, is in [fes/README.md](fes/README.md). Games tested on FES are listed at [fes-system.org](https://fes-system.org/cores/).
+
+The rest of this page is upstream's and describes the MiSTer build. Its installation steps and some of its features don't apply to FES.
+
+---
+
 # [Taito System SJ](https://www.system16.com/hardware.php?id=634)
 <p>Thank you to the following members of the MiSTer community: Boogermann, misterretrowolf, Sorgelig, & Jotego.</p>
 
